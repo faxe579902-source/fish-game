@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101322">
+  <title>Juragan Mancing</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101322;
+      --panel: #1c2035;
+      --panel2: #292e49;
+      --accent: #38bdf8;
+      --accent2: #7dd3fc;
+      --muted: #aab0ca;
+      --green: #75e6a0;
+      --red: #ff8585;
+      --gold: #ffcf70;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 18px 14px 40px;
+      background: radial-gradient(ellipse at top, #1b2f4a 0, var(--bg) 58%);
+      color: #fff;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+    }
+    .container { width: 100%; max-width: 540px; margin: 0 auto; }
+    header { text-align: center; margin: 6px 0 16px; }
+    h1 { margin: 0; font-size: clamp(26px, 7vw, 36px); letter-spacing: 0.5px; color: var(--accent2); }
+    .subtitle { color: var(--muted); margin: 6px 0 0; font-size: 13px; }
+    .panel {
+      background: rgba(28, 32, 53, 0.96);
+      border: 1px solid #343a5c;
+      border-radius: 18px;
+      padding: 16px;
+      margin: 12px 0;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+    .section-title { margin: 0 0 10px; font-size: 17px; }
+    label { display: block; color: var(--muted); font-size: 12px; margin: 10px 0 5px; }
+    input {
+      display: block; width: 100%; padding: 12px 13px;
+      border: 1px solid #454b70; border-radius: 11px;
+      background: #111528; color: #fff; font-size: 15px; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    button {
+      border: 0; border-radius: 11px; padding: 12px 15px;
+      background: #0284c7; color: #fff; font-size: 14px;
+      font-weight: 700; cursor: pointer; width: 100%;
+      transition: transform 0.08s, opacity 0.15s, background 0.15s;
+    }
+    button:hover:not(:disabled) { background: #0369a1; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    .cast-btn {
+      margin-top: 10px; min-height: 54px; font-size: 17px;
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+    .cast-btn:hover:not(:disabled) { background: linear-gradient(135deg, #059669, #047857); }
+    .sell-btn {
+      margin-top: 10px;
+      background: #eab308; color: #101322;
+    }
+    .sell-btn:hover:not(:disabled) { background: #ca8a04; }
+    .status {
+      font-size: 12.5px; line-height: 1.45; color: var(--muted);
+      background: #12172b; padding: 10px 12px; border-radius: 10px;
+      overflow-wrap: anywhere; margin: 10px 0 0;
+    }
+    .status.good { color: var(--green); }
+    .status.bad { color: var(--red); }
+
+    /* Bar Pemain */
+    .player-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap;
+    }
+    .coin-pill {
+      background: rgba(255, 207, 112, 0.16); border: 1px solid rgba(255, 207, 112, 0.45);
+      color: var(--gold); padding: 6px 12px; border-radius: 999px; font-weight: 800; font-size: 14px;
+    }
+
+    /* Pemandangan & Laut */
+    .scene {
+      position: relative; width: 100%; height: 225px; border-radius: 14px; overflow: hidden;
+      background: linear-gradient(to bottom, #38bdf8 0%, #bae6fd 54%, #0284c7 54%, #072f54 100%);
+      border: 1px solid #3c486e;
+    }
+    .sun {
+      position: absolute; top: 16px; right: 24px; width: 38px; height: 38px;
+      border-radius: 50%; background: #fde047; box-shadow: 0 0 18px #fef08a;
+    }
+    .cloud {
+      position: absolute; top: 22px; left: -60px; font-size: 24px; opacity: 0.9;
+      animation: cloudMove 20s linear infinite; white-space: nowrap;
+    }
+    @keyframes cloudMove { from { transform: translateX(0); } to { transform: translateX(620px); } }
+    .island {
+      position: absolute; top: 96px; right: 16px; font-size: 32px; line-height: 1;
+    }
+    .boat-wrap {
+      position: absolute; top: 98px; left: 32%; transform: translateX(-50%);
+      text-align: center;
+    }
+    .boat {
+      font-size: 42px; display: inline-block;
+      animation: bob 2.4s ease-in-out infinite;
+    }
+    @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-4px) rotate(1deg); } }
+    .line {
+      position: absolute; top: 122px; left: 39%; width: 2px; height: 0;
+      background: #f8fafc; transition: height 0.45s ease;
+    }
+    .bobber {
+      position: absolute; bottom: -7px; left: -4px; width: 10px; height: 10px;
+      border-radius: 50%; background: #ef4444; display: none;
+    }
+    .sea-life {
+      position: absolute; bottom: 16px; left: -40px; font-size: 18px; opacity: 0.55;
+      animation: swim 9s linear infinite; white-space: nowrap;
+    }
+    @keyframes swim { from { transform: translateX(0); } to { transform: translateX(620px); } }
+
+    /* Tabs Tas & Shop */
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .tab-btn { background: var(--panel2); color: var(--muted); }
+    .tab-btn.active { background: #0284c7; color: #fff; }
+    .list-scroll { max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--panel2); padding: 10px 12px; border-radius: 11px;
+    }
+    .item-title { font-weight: 700; font-size: 14px; }
+    .item-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .mini-btn { width: auto; padding: 8px 12px; font-size: 13px; flex-shrink: 0; }
+
+    /* Leaderboard */
+    .player {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 11px 12px; margin-top: 8px;
+      background: var(--panel2); border-radius: 11px;
+    }
+    .player-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .rank {
+      width: 28px; height: 28px; display: grid; place-items: center;
+      border-radius: 8px; background: #41486b; font-weight: 800; flex-shrink: 0; font-size: 13px;
+    }
+    .player:first-of-type .rank { background: #eab308; color: #101322; }
+    .player-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .points { color: var(--gold); font-weight: 800; white-space: nowrap; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>🎣 JURAGAN MANCING</h1>
+      <p class="subtitle">Tangkap ikan langka, upgrade kapal-tas-kail, dan jadi raja terkaya!</p>
+    </header>
+
+    <!-- LOGIN AWAL: NOMOR WHATSAPP & NAMA -->
+    <section id="loginPanel" class="panel">
+      <h2 class="section-title">📱 Masuk Pemain</h2>
+      <label for="waInput">Nomor WhatsApp (08xxxxxxxx)</label>
+      <input id="waInput" type="tel" autocomplete="tel" placeholder="081234567890">
+
+      <label for="nameInput">Nama pemain (2–16 karakter)</label>
+      <input id="nameInput" maxlength="16" minlength="2" autocomplete="nickname" placeholder="Contoh: Raka">
+
+      <button id="loginBtn" style="margin-top: 12px;">MASUK KE LAUT</button>
+      <p id="status" class="status">Memuat Firebase...</p>
+    </section>
+
+    <!-- AREA GAME UTAMA -->
+    <div id="gameArea" class="hidden">
+      <section class="panel">
+        <div class="player-bar">
+          <div>
+            <div id="playerNameLabel" style="font-weight: 800; font-size: 16px;">-</div>
+            <div id="gearLabel" class="muted" style="margin-top: 2px;">-</div>
+          </div>
+          <div class="coin-pill">🪙 <span id="coinsLabel">0</span></div>
+        </div>
+        <p id="gameStatus" class="status good">Siap melempar kail!</p>
+      </section>
+
+      <section class="panel">
+        <div class="scene">
+          <div class="sun"></div>
+          <div class="cloud">☁️ &nbsp;&nbsp;&nbsp; ☁️</div>
+          <div class="island">🏝️</div>
+          <div class="boat-wrap">
+            <span id="boatEmoji" class="boat">🚣</span>
+          </div>
+          <div id="line" class="line">
+            <div id="bobber" class="bobber"></div>
+          </div>
+          <div class="sea-life">🐟 &nbsp;&nbsp; 🐠 &nbsp;&nbsp; 🦀</div>
+        </div>
+
+        <button id="castBtn" class="cast-btn">🎣 LEMPAR KAIL</button>
+      </section>
+
+      <section class="panel">
+        <div class="tabs">
+          <button id="tabBagBtn" class="tab-btn active">🎒 Tas (<span id="bagCount">0</span>/<span id="bagCap">5</span>)</button>
+          <button id="tabShopBtn" class="tab-btn">🛒 Shop Upgrade</button>
+        </div>
+
+        <div id="bagView">
+          <div id="bagList" class="list-scroll"></div>
+          <button id="sellAllBtn" class="sell-btn">💰 Jual Semua Isi Tas</button>
+        </div>
+
+        <div id="shopView" class="list-scroll hidden"></div>
+      </section>
+
+      <!-- LEADERBOARD RAJA TERKAYA (HANYA NAMA & KOIN, TANPA NOMOR WA) -->
+      <section class="panel">
+        <h2 class="section-title">👑 Leaderboard Raja Terkaya</h2>
+        <p class="muted" style="margin: 0 0 8px;">Peringkat teratas berdasarkan koin • diperbarui otomatis</p>
+        <div id="leaderboard" class="muted">Menunggu koneksi database...</div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const $ = (id) => document.getElementById(id);
+
+    // 10 IKAN: 1-5 sering didapat & koin kecil, 6-10 langka & koin besar
+    const FISH_LIST = [
+      { id: 1, name: "🐟 Ikan Teri", coins: 12, tier: "Umum", baseWeight: 32 },
+      { id: 2, name: "🐠 Ikan Mujair", coins: 25, tier: "Umum", baseWeight: 26 },
+      { id: 3, name: "🐡 Ikan Buntal", coins: 45, tier: "Umum", baseWeight: 20 },
+      { id: 4, name: "🐟 Ikan Tongkol", coins: 75, tier: "Umum", baseWeight: 14 },
+      { id: 5, name: "🦑 Cumi Karang", coins: 120, tier: "Umum", baseWeight: 9 },
+      { id: 6, name: "🦞 Lobster Mutiara", coins: 400, tier: "Langka", baseWeight: 5.5 },
+      { id: 7, name: "🐙 Gurita Raksasa", coins: 900, tier: "Langka", baseWeight: 3.5 },
+      { id: 8, name: "🦈 Hiu Martil", coins: 2200, tier: "Sangat Langka", baseWeight: 2.0 },
+      { id: 9, name: "🐋 Paus Biru", coins: 5500, tier: "Epik", baseWeight: 1.0 },
+      { id: 10, name: "🐉 Naga Laut Emas", coins: 18000, tier: "Legendaris", baseWeight: 0.45 }
+    ];
+
+    // 10 ITEM BEKAS (SAMPAH)
+    const JUNK_LIST = [
+      { name: "👟 Sepatu Butut", coins: 2 },
+      { name: "🥫 Kaleng Berkarat", coins: 3 },
+      { name: "🛍️ Kantong Plastik", coins: 1 },
+      { name: "🛞 Ban Bekas", coins: 5 },
+      { name: "🍾 Botol Pecah", coins: 3 },
+      { name: "🦴 Tulang Ikan", coins: 2 },
+      { name: "🪵 Kayu Lapuk", coins: 4 },
+      { name: "🪣 Ember Bocor", coins: 5 },
+      { name: "🕸️ Jaring Robek", coins: 3 },
+      { name: "⚓ Jangkar Patah", coins: 8 }
+    ];
+
+    // 10 KAPAL — Skill Pasif: Bonus peluang ikan langka (6-10)
+    const BOATS = [
+      { lv: 1, name: "Sampan Kayu", icon: "🚣", price: 0, rareBonusPct: 0, skill: "Bonus ikan langka +0%" },
+      { lv: 2, name: "Perahu Dayung", icon: "🛶", price: 180, rareBonusPct: 8, skill: "Bonus ikan langka +8%" },
+      { lv: 3, name: "Perahu Layar", icon: "⛵", price: 550, rareBonusPct: 18, skill: "Bonus ikan langka +18%" },
+      { lv: 4, name: "Sekoci Mesin", icon: "🚤", price: 1500, rareBonusPct: 30, skill: "Bonus ikan langka +30%" },
+      { lv: 5, name: "Kapal Nelayan", icon: "🛥️", price: 3800, rareBonusPct: 45, skill: "Bonus ikan langka +45%" },
+      { lv: 6, name: "Kapal Trawl", icon: "⛴️", price: 9000, rareBonusPct: 65, skill: "Bonus ikan langka +65%" },
+      { lv: 7, name: "Yacht Pribadi", icon: "🛳️", price: 22000, rareBonusPct: 90, skill: "Bonus ikan langka +90%" },
+      { lv: 8, name: "Kapal Ekspedisi", icon: "🚢", price: 50000, rareBonusPct: 120, skill: "Bonus ikan langka +120%" },
+      { lv: 9, name: "Kapal Selam Mini", icon: "🛸", price: 110000, rareBonusPct: 160, skill: "Bonus ikan langka +160%" },
+      { lv: 10, name: "Kapal Induk Raja", icon: "👑", price: 250000, rareBonusPct: 220, skill: "Bonus ikan langka +220%" }
+    ];
+
+    // 10 TAS — Skill Pasif: Kapasitas penyimpanan tangkapan
+    const BAGS = [
+      { lv: 1, name: "Kantong Kain", price: 0, cap: 5, skill: "Kapasitas 5 item" },
+      { lv: 2, name: "Ember Plastik", price: 120, cap: 8, skill: "Kapasitas 8 item" },
+      { lv: 3, name: "Keranjang Rotan", price: 380, cap: 12, skill: "Kapasitas 12 item" },
+      { lv: 4, name: "Box Sterofoam", price: 1000, cap: 18, skill: "Kapasitas 18 item" },
+      { lv: 5, name: "Cooler Box Mini", price: 2500, cap: 26, skill: "Kapasitas 26 item" },
+      { lv: 6, name: "Cooler Box Besar", price: 6500, cap: 36, skill: "Kapasitas 36 item" },
+      { lv: 7, name: "Tangki Ikan", price: 16000, cap: 50, skill: "Kapasitas 50 item" },
+      { lv: 8, name: "Kontainer Laut", price: 36000, cap: 70, skill: "Kapasitas 70 item" },
+      { lv: 9, name: "Palka Kapal", price: 80000, cap: 100, skill: "Kapasitas 100 item" },
+      { lv: 10, name: "Gudang Samudra", price: 180000, cap: 150, skill: "Kapasitas 150 item" }
+    ];
+
+    // 10 KAIL — Skill Pasif: Mengurangi peluang item bekas & mempercepat waktu pancing
+    const HOOKS = [
+      { lv: 1, name: "Kail Kawat", price: 0, junkPct: 45, waitMs: 2200, skill: "Sampah 45% • 2.2 dtk" },
+      { lv: 2, name: "Kail Besi", price: 150, junkPct: 39, waitMs: 2000, skill: "Sampah 39% • 2.0 dtk" },
+      { lv: 3, name: "Kail Baja", price: 420, junkPct: 33, waitMs: 1850, skill: "Sampah 33% • 1.85 dtk" },
+      { lv: 4, name: "Kail Karbon", price: 1100, junkPct: 27, waitMs: 1700, skill: "Sampah 27% • 1.7 dtk" },
+      { lv: 5, name: "Kail Titanium", price: 2700, junkPct: 22, waitMs: 1550, skill: "Sampah 22% • 1.55 dtk" },
+      { lv: 6, name: "Kail Perak", price: 7000, junkPct: 17, waitMs: 1400, skill: "Sampah 17% • 1.4 dtk" },
+      { lv: 7, name: "Kail Emas", price: 17500, junkPct: 12, waitMs: 1250, skill: "Sampah 12% • 1.25 dtk" },
+      { lv: 8, name: "Kail Berlian", price: 40000, junkPct: 8, waitMs: 1100, skill: "Sampah 8% • 1.1 dtk" },
+      { lv: 9, name: "Kail Kristal", price: 90000, junkPct: 4, waitMs: 950, skill: "Sampah 4% • 0.95 dtk" },
+      { lv: 10, name: "Kail Raja Laut", price: 200000, junkPct: 1, waitMs: 800, skill: "Sampah 1% • 0.8 dtk" }
+    ];
+
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let playerKey = "";
+    let leaderboardRef = null;
+    let fishingBusy = false;
+
+    let profile = {
+      name: "",
+      coins: 0,
+      boatLv: 1,
+      bagLv: 1,
+      hookLv: 1,
+      bag: []
+    };
+
+    function setLoginStatus(msg, type = "") {
+      const el = $("status");
+      el.textContent = msg;
+      el.className = "status" + (type ? " " + type : "");
+    }
+
+    function setGameStatus(msg, type = "good") {
+      const el = $("gameStatus");
+      el.textContent = msg;
+      el.className = "status" + (type ? " " + type : "");
+    }
+
+    function showFirebaseError(setter, prefix, err) {
+      const code = err && err.code ? err.code : "unknown";
+      const message = err && err.message ? err.message : String(err);
+      let hint = "";
+      if (code === "auth/operation-not-allowed") {
+        hint = " Aktifkan Authentication > Sign-in method > Anonymous.";
+      } else if (code === "auth/unauthorized-domain") {
+        hint = " Tambahkan domain website ini di Authentication > Settings > Authorized domains.";
+      } else if (code === "PERMISSION_DENIED" || code === "database/permission-denied") {
+        hint = " Periksa Rules Realtime Database.";
+      }
+      setter(prefix + " (" + code + "): " + message + hint, "bad");
+    }
+
+    function normalizeWa(raw) {
+      let digits = raw.replace(/\D/g, "");
+      if (digits.startsWith("62")) digits = "0" + digits.slice(2);
+      return digits;
+    }
+
+    function cleanName(raw) {
+      return raw.trim().replace(/\s+/g, " ");
+    }
+
+    function renderLeaderboard(snapshot) {
+      const rows = [];
+      snapshot.forEach((child) => {
+        const val = child.val() || {};
+        // Sengaja hanya mengambil name & coins (nomor WA tidak pernah ditampilkan)
+        rows.push({
+          key: child.key,
+          name: typeof val.name === "string" && val.name ? val.name : "Pemain",
+          coins: Number.isFinite(Number(val.coins)) ? Number(val.coins) : 0
+        });
+      });
+
+      rows.sort((a, b) => b.coins - a.coins || a.name.localeCompare(b.name));
+      const topRows = rows.slice(0, 20);
+      const lbEl = $("leaderboard");
+      lbEl.replaceChildren();
+
+      if (!topRows.length) {
+        lbEl.textContent = "Belum ada pemain di leaderboard.";
+        return;
+      }
+
+      topRows.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "player";
+
+        const left = document.createElement("div");
+        left.className = "player-left";
+
+        const rank = document.createElement("span");
+        rank.className = "rank";
+        rank.textContent = idx === 0 ? "👑" : String(idx + 1);
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "player-name";
+        nameSpan.textContent = item.name + (item.key === playerKey ? " (Kamu)" : "");
+
+        const pts = document.createElement("span");
+        pts.className = "points";
+        pts.textContent = "🪙 " + item.coins.toLocaleString("id-ID");
+
+        left.append(rank, nameSpan);
+        div.append(left, pts);
+        lbEl.appendChild(div);
+      });
+    }
+
+    function startLeaderboard() {
+      if (leaderboardRef) leaderboardRef.off();
+      leaderboardRef = db.ref("players").orderByChild("coins").limitToLast(20);
+      leaderboardRef.on("value", renderLeaderboard, (err) => {
+        showFirebaseError(setGameStatus, "Gagal membaca leaderboard", err);
+      });
+    }
+
+    async function saveProfile() {
+      if (!db || !currentUser || !playerKey) return;
+      const payload = {
+        name: profile.name,
+        coins: Number(profile.coins) || 0,
+        boatLv: Number(profile.boatLv) || 1,
+        bagLv: Number(profile.bagLv) || 1,
+        hookLv: Number(profile.hookLv) || 1,
+        bag: Array.isArray(profile.bag) ? profile.bag : []
+      };
+      await db.ref("players/" + playerKey).set(payload);
+    }
+
+    function updateUI() {
+      const boat = BOATS[profile.boatLv - 1] || BOATS[0];
+      const bag = BAGS[profile.bagLv - 1] || BAGS[0];
+      const hook = HOOKS[profile.hookLv - 1] || HOOKS[0];
+
+      $("playerNameLabel").textContent = "👑 " + profile.name;
+      $("gearLabel").textContent =
+        `Kapal Lv.${boat.lv} ${boat.name} • Tas Lv.${bag.lv} • Kail Lv.${hook.lv}`;
+      $("coinsLabel").textContent = (Number(profile.coins) || 0).toLocaleString("id-ID");
+      $("boatEmoji").textContent = boat.icon;
+      $("bagCount").textContent = String(profile.bag.length);
+      $("bagCap").textContent = String(bag.cap);
+
+      // Render Tas
+      const bagList = $("bagList");
+      bagList.replaceChildren();
+      if (!profile.bag.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.style.textAlign = "center";
+        empty.textContent = "Tas masih kosong. Lempar kail untuk memancing!";
+        bagList.appendChild(empty);
+      } else {
+        profile.bag.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+
+          const info = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "item-title";
+          title.textContent = item.name;
+          const sub = document.createElement("div");
+          sub.className = "item-sub";
+          sub.textContent = item.kind === "ikan" ? `Ikan (${item.tier})` : "Item Bekas";
+          info.append(title, sub);
+
+          const val = document.createElement("span");
+          val.className = "points";
+          val.textContent = `+${item.coins} 🪙`;
+
+          row.append(info, val);
+          bagList.appendChild(row);
+        });
+      }
+
+      $("sellAllBtn").disabled = profile.bag.length === 0 || fishingBusy;
+      $("castBtn").disabled = fishingBusy;
+
+      renderShop();
+    }
+
+    function renderShop() {
+      const shopView = $("shopView");
+      shopView.replaceChildren();
+
+      const specs = [
+        { type: "boat", label: "🚢 Kapal", lv: profile.boatLv, arr: BOATS },
+        { type: "bag", label: "🎒 Tas", lv: profile.bagLv, arr: BAGS },
+        { type: "hook", label: "🪝 Kail", lv: profile.hookLv, arr: HOOKS }
+      ];
+
+      specs.forEach((s) => {
+        const current = s.arr[s.lv - 1];
+        const next = s.lv < 10 ? s.arr[s.lv] : null;
+
+        const row = document.createElement("div");
+        row.className = "item-row";
+
+        const left = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "item-title";
+        title.textContent = `${s.label} — Lv.${current.lv} ${current.name}`;
+
+        const sub = document.createElement("div");
+        sub.className = "item-sub";
+        sub.textContent = next
+          ? `Next Lv.${next.lv} (${next.name}): ${next.skill}`
+          : `Level Maksimal • ${current.skill}`;
+
+        left.append(title, sub);
+
+        const btn = document.createElement("button");
+        btn.className = "mini-btn";
+        if (!next) {
+          btn.textContent = "MAX";
+          btn.disabled = true;
+        } else {
+          btn.textContent = `Beli ${next.price.toLocaleString("id-ID")} 🪙`;
+          btn.disabled = profile.coins < next.price || fishingBusy;
+          btn.addEventListener("click", () => buyItem(s.type));
+        }
+
+        row.append(left, btn);
+        shopView.appendChild(row);
+      });
+    }
+
+    async function buyItem(type) {
+      if (fishingBusy) return;
+      if (type === "boat" && profile.boatLv < 10) {
+        const next = BOATS[profile.boatLv];
+        if (profile.coins < next.price) return;
+        profile.coins -= next.price;
+        profile.boatLv += 1;
+        setGameStatus(`Kapal di-upgrade ke Lv.${profile.boatLv} (${BOATS[profile.boatLv - 1].name})!`);
+      } else if (type === "bag" && profile.bagLv < 10) {
+        const next = BAGS[profile.bagLv];
+        if (profile.coins < next.price) return;
+        profile.coins -= next.price;
+        profile.bagLv += 1;
+        setGameStatus(`Tas di-upgrade ke Lv.${profile.bagLv} (Kapasitas ${BAGS[profile.bagLv - 1].cap})!`);
+      } else if (type === "hook" && profile.hookLv < 10) {
+        const next = HOOKS[profile.hookLv];
+        if (profile.coins < next.price) return;
+        profile.coins -= next.price;
+        profile.hookLv += 1;
+        setGameStatus(`Kail di-upgrade ke Lv.${profile.hookLv} (${HOOKS[profile.hookLv - 1].name})!`);
+      }
+
+      updateUI();
+      try {
+        await saveProfile();
+      } catch (err) {
+        showFirebaseError(setGameStatus, "Gagal menyimpan upgrade", err);
+      }
+    }
+
+    function pickFish() {
+      const boat = BOATS[profile.boatLv - 1] || BOATS[0];
+      const mult = 1 + boat.rareBonusPct / 100;
+
+      const weighted = FISH_LIST.map((f) => ({
+        ...f,
+        w: f.id >= 6 ? f.baseWeight * mult : f.baseWeight
+      }));
+      const total = weighted.reduce((acc, f) => acc + f.w, 0);
+      let r = Math.random() * total;
+      for (const f of weighted) {
+        if (r < f.w) return f;
+        r -= f.w;
+      }
+      return weighted[0];
+    }
+
+    function castLine() {
+      if (fishingBusy) return;
+      const bag = BAGS[profile.bagLv - 1] || BAGS[0];
+      if (profile.bag.length >= bag.cap) {
+        setGameStatus("Tas penuh! Jual isi tas dulu atau upgrade Tas di Shop.", "bad");
+        return;
+      }
+
+      const hook = HOOKS[profile.hookLv - 1] || HOOKS[0];
+      fishingBusy = true;
+      updateUI();
+
+      setGameStatus("Kail dilempar ke laut... menunggu sambaran...", "");
+      $("line").style.height = "68px";
+      $("bobber").style.display = "block";
+
+      setTimeout(async () => {
+        $("line").style.height = "0px";
+        $("bobber").style.display = "none";
+
+        const isJunk = Math.random() * 100 < hook.junkPct;
+        let caught;
+
+        if (isJunk) {
+          const j = JUNK_LIST[Math.floor(Math.random() * JUNK_LIST.length)];
+          caught = { name: j.name, coins: j.coins, kind: "bekas", tier: "Bekas" };
+          setGameStatus(`Dapat item bekas: ${j.name} (${j.coins} 🪙).`);
+        } else {
+          const fish = pickFish();
+          caught = { name: fish.name, coins: fish.coins, kind: "ikan", tier: fish.tier };
+          setGameStatus(`Mantap! Dapat ${fish.name} [${fish.tier}] bernilai ${fish.coins} 🪙!`);
+        }
+
+        profile.bag.push(caught);
+        fishingBusy = false;
+        updateUI();
+
+        try {
+          await saveProfile();
+        } catch (err) {
+          showFirebaseError(setGameStatus, "Gagal menyimpan tangkapan", err);
+        }
+      }, hook.waitMs);
+    }
+
+    async function sellAll() {
+      if (!profile.bag.length || fishingBusy) return;
+      const totalCoins = profile.bag.reduce((sum, item) => sum + (Number(item.coins) || 0), 0);
+      profile.coins = (Number(profile.coins) || 0) + totalCoins;
+      profile.bag = [];
+      updateUI();
+      setGameStatus(`Semua isi tas terjual! Kamu mendapat +${totalCoins.toLocaleString("id-ID")} 🪙.`);
+
+      try {
+        await saveProfile();
+      } catch (err) {
+        showFirebaseError(setGameStatus, "Gagal menyimpan penjualan", err);
+      }
+    }
+
+    async function login() {
+      const wa = normalizeWa($("waInput").value);
+      const name = cleanName($("nameInput").value);
+
+      if (!/^08\d{7,12}$/.test(wa)) {
+        setLoginStatus("Masukkan nomor WhatsApp valid (contoh: 081234567890).", "bad");
+        return;
+      }
+      if (name.length < 2 || name.length > 16) {
+        setLoginStatus("Nama pemain harus 2 sampai 16 karakter.", "bad");
+        return;
+      }
+      if (!auth || !db) {
+        setLoginStatus("Firebase belum siap. Periksa koneksi internet dan konfigurasi.", "bad");
+        return;
+      }
+
+      $("loginBtn").disabled = true;
+      $("waInput").disabled = true;
+      $("nameInput").disabled = true;
+      setLoginStatus("Menghubungkan ke Firebase...");
+
+      try {
+        if (!auth.currentUser) {
+          await auth.signInAnonymously();
+        }
+        currentUser = auth.currentUser;
+        playerKey = "wa_" + wa;
+
+        const ref = db.ref("players/" + playerKey);
+        const snap = await ref.once("value");
+        if (snap.exists()) {
+          const saved = snap.val() || {};
+          profile = {
+            name: name,
+            coins: Number(saved.coins) || 0,
+            boatLv: Math.min(10, Math.max(1, Number(saved.boatLv) || 1)),
+            bagLv: Math.min(10, Math.max(1, Number(saved.bagLv) || 1)),
+            hookLv: Math.min(10, Math.max(1, Number(saved.hookLv) || 1)),
+            bag: Array.isArray(saved.bag) ? saved.bag : []
+          };
+        } else {
+          profile = { name, coins: 0, boatLv: 1, bagLv: 1, hookLv: 1, bag: [] };
+        }
+
+        await saveProfile();
+        $("loginPanel").classList.add("hidden");
+        $("gameArea").classList.remove("hidden");
+        updateUI();
+        startLeaderboard();
+      } catch (err) {
+        $("loginBtn").disabled = false;
+        $("waInput").disabled = false;
+        $("nameInput").disabled = false;
+        showFirebaseError(setLoginStatus, "Gagal masuk", err);
+      }
+    }
+
+    $("loginBtn").addEventListener("click", login);
+    $("nameInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !$("loginBtn").disabled) login();
+    });
+    $("castBtn").addEventListener("click", castLine);
+    $("sellAllBtn").addEventListener("click", sellAll);
+
+    $("tabBagBtn").addEventListener("click", () => {
+      $("tabBagBtn").classList.add("active");
+      $("tabShopBtn").classList.remove("active");
+      $("bagView").classList.remove("hidden");
+      $("shopView").classList.add("hidden");
+    });
+
+    $("tabShopBtn").addEventListener("click", () => {
+      $("tabShopBtn").classList.add("active");
+      $("tabBagBtn").classList.remove("active");
+      $("shopView").classList.remove("hidden");
+      $("bagView").classList.add("hidden");
+    });
+
+    try {
+      setLoginStatus("Memeriksa Firebase SDK...");
+      if (typeof firebase === "undefined") {
+        throw new Error("Firebase SDK tidak termuat. Periksa koneksi internet.");
+      }
+
+      // GANTI DENGAN KONFIGURASI PROYEK FIREBASE KAMU
+      const firebaseConfig = {
+        apiKey: "AIzaSyDi6dbsidsXfn6VU6_2gbw3VbMt0C3Lxv8",
+        authDomain: "fish-game-d7078.firebaseapp.com",
+        databaseURL: "https://fish-game-d7078-default-rtdb.firebaseio.com",
+        projectId: "fish-game-d7078",
+        storageBucket: "game-d7078.firebasestorage.app",
+        messagingSenderId: "549903639273",
+        appId: "1:549903639273:web:8f800082989304620b8678"
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+      db = firebase.database();
+      setLoginStatus("Firebase siap. Masukkan nomor WA & nama lalu tekan MASUK KE LAUT.", "good");
+    } catch (err) {
+      showFirebaseError(setLoginStatus, "Inisialisasi Firebase gagal", err);
+      $("loginBtn").disabled = true;
+    }
+  })();
+  </script>
+</body>
+</html>
